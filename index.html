@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanjivani College CGPA Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        :root {
+            --primary: #139A88;
+            --primary-light: #1bbba6;
+            --primary-dark: #0e7c6e;
+            --secondary: #2ecc71;
+            --accent: #ff6b6b;
+            --text: #333;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --card-shadow: rgba(0, 0, 0, 0.1);
+            --input-bg: #ffffff;
+            --summary-bg: linear-gradient(135deg, #139A88 0%, #1bbba6 100%);
+            --toggle-bg: #139A88;
+            --floating-bg: rgba(19, 154, 136, 0.1);
+            --header-bg: linear-gradient(135deg, #139A88 0%, #1bbba6 100%);
+            --header-text: #ffffff;
+            --header-accent: #ffd700;
+        }
+        
+        .dark-mode {
+            --primary: #1bbba6;
+            --primary-light: #22d9c2;
+            --primary-dark: #139A88;
+            --secondary: #2ecc71;
+            --accent: #ff8e8e;
+            --text: #f0f0f0;
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --card-shadow: rgba(0, 0, 0, 0.3);
+            --input-bg: #2d2d2d;
+            --summary-bg: linear-gradient(135deg, #139A88 0%, #1bbba6 100%);
+            --toggle-bg: #f0f0f0;
+            --floating-bg: rgba(27, 187, 166, 0.1);
+            --header-bg: linear-gradient(135deg, #0e7c6e 0%, #139A88 100%);
+            --header-text: #f0f0f0;
+            --header-accent: #ffcc00;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .floating-bg {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--floating-bg);
+            filter: blur(40px);
+            z-index: 0;
+        }
+        
+        .floating-bg:nth-child(1) {
+            top: 10%;
+            left: 10%;
+            width: 200px;
+            height: 200px;
+        }
+        
+        .floating-bg:nth-child(2) {
+            top: 60%;
+            right: 10%;
+            width: 120px;
+            height: 120px;
+        }
+        
+        .floating-bg:nth-child(3) {
+            bottom: 10%;
+            left: 20%;
+            width: 180px;
+            height: 180px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            z-index: 1;
+            position: relative;
+        }
+        
+        /* Enhanced Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            position: relative;
+            background: var(--header-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            color: var(--header-text);
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            transform: rotate(30deg);
+        }
+        
+        .theme-toggle {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 60px;
+            height: 30px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            padding: 0 5px;
+            z-index: 2;
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+        
+        .toggle-circle {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            transition: all 0.3s ease;
+            left: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .dark-mode .toggle-circle {
+            left: calc(100% - 27px);
+            background: #333;
+        }
+        
+        .toggle-circle i {
+            font-size: 0.9rem;
+            color: #ffcc00;
+        }
+        
+        .dark-mode .toggle-circle i {
+            color: #f0f0f0;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            color: white;
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header-box p {
+            margin: 5px 0;
+            font-weight: 500;
+        }
+        
+        .header-box i {
+            color: var(--header-accent);
+            margin-right: 10px;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--card-shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px var(--card-shadow);
+        }
+        
+        .card-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-light);
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+        }
+        
+        .card-title i {
+            margin-right: 15px;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .converter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: space-between;
+        }
+        
+        .converter-box {
+            flex: 1;
+            min-width: 280px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 15px 20px;
+            background: var(--input-bg);
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            color: var(--text);
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(19, 154, 136, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(19, 154, 136, 0.3);
+        }
+        
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: var(--input-bg);
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--primary);
+        }
+        
+        .subject-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 992px) {
+            .subject-form {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .subject-form div:last-child {
+                grid-column: span 2;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .subject-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .subject-form div:last-child {
+                grid-column: span 1;
+            }
+        }
+        
+        .subject-list {
+            margin-top: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+        
+        .dark-mode .subject-list {
+            border-color: #333;
+        }
+        
+        .subject-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        
+        .dark-mode .subject-item {
+            border-color: #333;
+        }
+        
+        .subject-item:nth-child(even) {
+            background-color: rgba(19, 154, 136, 0.05);
+        }
+        
+        .dark-mode .subject-item:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .delete-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .delete-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(255, 107, 107, 0.3);
+        }
+        
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 35px;
+        }
+        
+        .summary-box {
+            background: var(--summary-bg);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s;
+        }
+        
+        .summary-box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .summary-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .summary-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+        
+        .grade-info {
+            margin-top: 35px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        th, td {
+            padding: 15px 20px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        .dark-mode th, .dark-mode td {
+            border-color: #444;
+        }
+        
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background-color: rgba(19, 154, 136, 0.05);
+        }
+        
+        .dark-mode tr:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: var(--text);
+            padding: 25px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .instructions {
+            background: rgba(255, 250, 230, 0.3);
+            border-left: 4px solid #ffcc00;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .dark-mode .instructions {
+            background: rgba(255, 250, 230, 0.1);
+        }
+        
+        .instructions h3 {
+            color: #ff9900;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .instructions h3 i {
+            margin-right: 10px;
+        }
+        
+        .instructions p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        /* Creative button styles */
+        .creative-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 50px;
+            padding: 16px 30px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .creative-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.3s;
+        }
+        
+        .creative-btn:hover::after {
+            opacity: 1;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+                margin-top: 20px;
+            }
+            
+            .theme-toggle {
+                top: 15px;
+                right: 15px;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .subject-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 10px;
+            }
+            
+            .subject-item div:first-child {
+                font-weight: 700;
+                border-bottom: 1px dashed #ddd;
+                padding-bottom: 10px;
+            }
+            
+            .summary {
+                grid-template-columns: 1fr;
+            }
+            
+            .converter {
+                flex-direction: column;
+            }
+            
+            .header-box {
+                padding: 15px;
+            }
+        }
+        
+        /* Mobile table view for subject form */
+        @media (max-width: 576px) {
+            .subject-form {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .input-group {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .subject-form > div {
+                width: 100%;
+            }
+            
+            body {
+                padding: 15px;
+            }
+            
+            header {
+                border-radius: 15px;
+            }
+        }
+        
+        /* Animation for header */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        header {
+            animation: float 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-bg"></div>
+    <div class="floating-bg"></div>
+    <div class="floating-bg"></div>
+    
+    <div class="container">
+        <header>
+            <div class="theme-toggle" id="theme-toggle">
+                <div class="toggle-circle">
+                    <i class="fas fa-sun"></i>
+                </div>
+            </div>
+            <h1>Sanjivani College CGPA Calculator</h1>
+            <p class="subtitle">Calculate your CGPA, Percentage and Grades with ease</p>
+            
+            <div class="header-box">
+                <p><i class="fas fa-lightbulb"></i> Easy CGPA to Percentage Conversion</p>
+                <p><i class="fas fa-lightbulb"></i> Accurate Grade Calculation</p>
+                <p><i class="fas fa-lightbulb"></i> User-Friendly Interface</p>
+            </div>
+        </header>
+        
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-exchange-alt"></i> CGPA ↔ Percentage Converter</h2>
+            <div class="converter">
+                <div class="converter-box">
+                    <div class="input-group">
+                        <label for="cgpa-input"><i class="fas fa-graduation-cap"></i> Enter CGPA (0-10):</label>
+                        <input type="number" id="cgpa-input" min="0" max="10" step="0.01" placeholder="Enter your CGPA">
+                    </div>
+                    <button id="cgpa-to-percentage" class="creative-btn">Convert to Percentage <i class="fas fa-arrow-right"></i></button>
+                </div>
+                
+                <div class="converter-box">
+                    <div class="input-group">
+                        <label for="percentage-input"><i class="fas fa-percent"></i> Enter Percentage (0-100):</label>
+                        <input type="number" id="percentage-input" min="0" max="100" step="0.01" placeholder="Enter your Percentage">
+                    </div>
+                    <button id="percentage-to-cgpa" class="creative-btn">Convert to CGPA <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="result" id="conversion-result">
+                <i class="fas fa-calculator"></i> Result will appear here
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-calculator"></i> CGPA Calculator</h2>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> How to use:</h3>
+                <p>1. Select course type (Theory or Laboratory)</p>
+                <p>2. Enter subject name, credits, and marks obtained</p>
+                <p>3. Click "Add Subject" to include it in your calculation</p>
+                <p>4. View your CGPA, Percentage, and Grade below</p>
+            </div>
+            
+            <div class="subject-form">
+                <div>
+                    <label for="subject-name"><i class="fas fa-book"></i> Subject Name</label>
+                    <input type="text" id="subject-name" placeholder="Enter subject name">
+                </div>
+                
+                <div>
+                    <label for="credits"><i class="fas fa-star"></i> Credits</label>
+                    <input type="number" id="credits" min="1" max="10" placeholder="Credits">
+                </div>
+                
+                <div>
+                    <label for="marks"><i class="fas fa-chart-bar"></i> Marks Obtained</label>
+                    <input type="number" id="marks" min="0" max="100" placeholder="Marks">
+                </div>
+                
+                <div>
+                    <label for="course-type"><i class="fas fa-tasks"></i> Course Type</label>
+                    <select id="course-type">
+                        <option value="theory">Theory</option>
+                        <option value="lab">Laboratory</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label>&nbsp;</label>
+                    <button id="add-subject" class="creative-btn"><i class="fas fa-plus"></i> Add Subject</button>
+                </div>
+            </div>
+            
+            <div class="subject-list" id="subject-list">
+                <div class="subject-item" style="font-weight: bold;">
+                    <div>Subject Name</div>
+                    <div>Credits</div>
+                    <div>Marks</div>
+                    <div>Grade</div>
+                    <div>Action</div>
+                </div>
+                <!-- Subjects will be added here dynamically -->
+            </div>
+            
+            <div class="summary">
+                <div class="summary-box">
+                    <div class="summary-label">TOTAL CREDITS</div>
+                    <div class="summary-value" id="total-credits">0</div>
+                </div>
+                
+                <div class="summary-box">
+                    <div class="summary-label">CGPA</div>
+                    <div class="summary-value" id="calculated-cgpa">0.00</div>
+                </div>
+                
+                <div class="summary-box">
+                    <div class="summary-label">PERCENTAGE</div>
+                    <div class="summary-value" id="calculated-percentage">0.00%</div>
+                </div>
+                
+                <div class="summary-box">
+                    <div class="summary-label">FINAL GRADE</div>
+                    <div class="summary-value" id="final-grade">-</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-table"></i> Grading System</h2>
+            
+            <div class="grade-info">
+                <h3>B.Tech Regular Examination</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Grade</th>
+                            <th>Theory Marks (%)</th>
+                            <th>Lab Marks (%)</th>
+                            <th>Grade Point</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>O</td>
+                            <td>≥90</td>
+                            <td>≥90</td>
+                            <td>10</td>
+                            <td>Outstanding</td>
+                        </tr>
+                        <tr>
+                            <td>A+</td>
+                            <td>80-89</td>
+                            <td>80-89</td>
+                            <td>9</td>
+                            <td>Excellent</td>
+                        </tr>
+                        <tr>
+                            <td>A</td>
+                            <td>70-79</td>
+                            <td>70-79</td>
+                            <td>8</td>
+                            <td>Very Good</td>
+                        </tr>
+                        <tr>
+                            <td>B+</td>
+                            <td>60-69</td>
+                            <td>60-69</td>
+                            <td>7</td>
+                            <td>Good</td>
+                        </tr>
+                        <tr>
+                            <td>B</td>
+                            <td>50-59</td>
+                            <td>50-59</td>
+                            <td>6</td>
+                            <td>Above Average</td>
+                        </tr>
+                        <tr>
+                            <td>C+</td>
+                            <td>45-49</td>
+                            <td>45-49</td>
+                            <td>5</td>
+                            <td>Average</td>
+                        </tr>
+                        <tr>
+                            <td>C</td>
+                            <td>40-44</td>
+                            <td>40-44</td>
+                            <td>4</td>
+                            <td>Below Average</td>
+                        </tr>
+                        <tr>
+                            <td>F</td>
+                            <td>&lt;40</td>
+                            <td>&lt;40</td>
+                            <td>0</td>
+                            <td>Fail</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="grade-info">
+                <h3>Final Grade Points</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Grade Points</th>
+                            <th>Final Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>09.00-10.00</td>
+                            <td>O</td>
+                        </tr>
+                        <tr>
+                            <td>08.00-08.99</td>
+                            <td>A+</td>
+                        </tr>
+                        <tr>
+                            <td>07.00-07.99</td>
+                            <td>A</td>
+                        </tr>
+                        <tr>
+                            <td>06.00-06.99</td>
+                            <td>B+</td>
+                        </tr>
+                        <tr>
+                            <td>05.00-05.99</td>
+                            <td>B</td>
+                        </tr>
+                        <tr>
+                            <td>04.50-04.99</td>
+                            <td>C+</td>
+                        </tr>
+                        <tr>
+                            <td>04.00-04.49</td>
+                            <td>C</td>
+                        </tr>
+                        <tr>
+                            <td>00.00-03.99</td>
+                            <td>F</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Made with ❤️ by Utkarsh Jadhav</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Theme toggle functionality
+            const themeToggle = document.getElementById('theme-toggle');
+            const toggleCircle = themeToggle.querySelector('.toggle-circle');
+            
+            themeToggle.addEventListener('click', function() {
+                document.body.classList.toggle('dark-mode');
+                if (document.body.classList.contains('dark-mode')) {
+                    toggleCircle.innerHTML = '<i class="fas fa-moon"></i>';
+                } else {
+                    toggleCircle.innerHTML = '<i class="fas fa-sun"></i>';
+                }
+            });
+            
+            // CGPA to Percentage conversion
+            document.getElementById('cgpa-to-percentage').addEventListener('click', function() {
+                const cgpa = parseFloat(document.getElementById('cgpa-input').value);
+                
+                if (isNaN(cgpa) || cgpa < 0 || cgpa > 10) {
+                    document.getElementById('conversion-result').textContent = 'Please enter a valid CGPA between 0 and 10';
+                    return;
+                }
+                
+                // Using the formula from the document: % Marks = (CGPA - 0.75) * 10
+                const percentage = (cgpa - 0.75) * 10;
+                document.getElementById('conversion-result').innerHTML = 
+                    `<i class="fas fa-exchange-alt"></i> CGPA ${cgpa.toFixed(2)} = ${percentage.toFixed(2)}%`;
+            });
+            
+            // Percentage to CGPA conversion
+            document.getElementById('percentage-to-cgpa').addEventListener('click', function() {
+                const percentage = parseFloat(document.getElementById('percentage-input').value);
+                
+                if (isNaN(percentage) || percentage < 0 || percentage > 100) {
+                    document.getElementById('conversion-result').textContent = 'Please enter a valid percentage between 0 and 100';
+                    return;
+                }
+                
+                // Using the reverse formula: CGPA = (Percentage / 10) + 0.75
+                const cgpa = (percentage / 10) + 0.75;
+                // But CGPA cannot exceed 10
+                const finalCGPA = Math.min(cgpa, 10).toFixed(2);
+                
+                document.getElementById('conversion-result').innerHTML = 
+                    `<i class="fas fa-exchange-alt"></i> Percentage ${percentage.toFixed(2)}% = CGPA ${finalCGPA}`;
+            });
+            
+            // Subject management
+            const subjects = [];
+            
+            document.getElementById('add-subject').addEventListener('click', function() {
+                const subjectName = document.getElementById('subject-name').value.trim();
+                const credits = parseInt(document.getElementById('credits').value);
+                const marks = parseInt(document.getElementById('marks').value);
+                const courseType = document.getElementById('course-type').value;
+                
+                if (!subjectName || isNaN(credits) || credits <= 0 || isNaN(marks) || marks < 0 || marks > 100) {
+                    alert('Please fill all fields with valid values');
+                    return;
+                }
+                
+                // Calculate grade and grade points based on marks and course type
+                const { grade, gradePoint } = calculateGradeAndPoints(marks, courseType);
+                
+                // Add to subjects array
+                subjects.push({
+                    name: subjectName,
+                    credits: credits,
+                    marks: marks,
+                    grade: grade,
+                    gradePoint: gradePoint
+                });
+                
+                // Update UI
+                updateSubjectList();
+                calculateCGPA();
+                
+                // Clear input fields
+                document.getElementById('subject-name').value = '';
+                document.getElementById('credits').value = '';
+                document.getElementById('marks').value = '';
+            });
+            
+            function calculateGradeAndPoints(marks, courseType) {
+                let grade, gradePoint;
+                
+                if (courseType === 'theory') {
+                    if (marks >= 90) { grade = 'O'; gradePoint = 10; }
+                    else if (marks >= 80) { grade = 'A+'; gradePoint = 9; }
+                    else if (marks >= 70) { grade = 'A'; gradePoint = 8; }
+                    else if (marks >= 60) { grade = 'B+'; gradePoint = 7; }
+                    else if (marks >= 50) { grade = 'B'; gradePoint = 6; }
+                    else if (marks >= 45) { grade = 'C+'; gradePoint = 5; }
+                    else if (marks >= 40) { grade = 'C'; gradePoint = 4; }
+                    else { grade = 'F'; gradePoint = 0; }
+                } else { // Laboratory course
+                    if (marks >= 90) { grade = 'O'; gradePoint = 10; }
+                    else if (marks >= 80) { grade = 'A+'; gradePoint = 9; }
+                    else if (marks >= 70) { grade = 'A'; gradePoint = 8; }
+                    else if (marks >= 60) { grade = 'B+'; gradePoint = 7; }
+                    else if (marks >= 50) { grade = 'B'; gradePoint = 6; }
+                    else if (marks >= 45) { grade = 'C+'; gradePoint = 5; }
+                    else if (marks >= 40) { grade = 'C'; gradePoint = 4; }
+                    else { grade = 'F'; gradePoint = 0; }
+                }
+                
+                return { grade, gradePoint };
+            }
+            
+            function updateSubjectList() {
+                const subjectList = document.getElementById('subject-list');
+                // Clear existing list (except header)
+                while (subjectList.children.length > 1) {
+                    subjectList.removeChild(subjectList.lastChild);
+                }
+                
+                // Add subjects
+                subjects.forEach((subject, index) => {
+                    const subjectItem = document.createElement('div');
+                    subjectItem.className = 'subject-item';
+                    subjectItem.innerHTML = `
+                        <div>${subject.name}</div>
+                        <div>${subject.credits}</div>
+                        <div>${subject.marks}</div>
+                        <div>${subject.grade} (${subject.gradePoint})</div>
+                        <div>
+                            <button class="delete-btn" data-index="${index}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    `;
+                    subjectList.appendChild(subjectItem);
+                });
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        subjects.splice(index, 1);
+                        updateSubjectList();
+                        calculateCGPA();
+                    });
+                });
+            }
+            
+            function calculateCGPA() {
+                let totalCredits = 0;
+                let totalGradePoints = 0;
+                
+                subjects.forEach(subject => {
+                    totalCredits += subject.credits;
+                    totalGradePoints += subject.credits * subject.gradePoint;
+                });
+                
+                const cgpa = totalCredits > 0 ? (totalGradePoints / totalCredits) : 0;
+                const percentage = (cgpa - 0.75) * 10;
+                
+                document.getElementById('total-credits').textContent = totalCredits;
+                document.getElementById('calculated-cgpa').textContent = cgpa.toFixed(2);
+                document.getElementById('calculated-percentage').textContent = percentage.toFixed(2) + '%';
+                
+                // Calculate final grade based on CGPA
+                let finalGrade = '-';
+                if (cgpa >= 9.0) finalGrade = 'O';
+                else if (cgpa >= 8.0) finalGrade = 'A+';
+                else if (cgpa >= 7.0) finalGrade = 'A';
+                else if (cgpa >= 6.0) finalGrade = 'B+';
+                else if (cgpa >= 5.0) finalGrade = 'B';
+                else if (cgpa >= 4.5) finalGrade = 'C+';
+                else if (cgpa >= 4.0) finalGrade = 'C';
+                else if (cgpa > 0) finalGrade = 'F';
+                
+                document.getElementById('final-grade').textContent = finalGrade;
+            }
+        });
+    </script>
+</body>
+</html>
